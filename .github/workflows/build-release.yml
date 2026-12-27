@@ -28,6 +28,16 @@ jobs:
           apt-get install -y --no-install-recommends xxd
           rm -rf /var/lib/apt/lists/*
 
+      - name: Install bannertool
+        env:
+          BANNERTOOL_URL: https://github.com/Epicpkmn11/bannertool/releases/download/v1.2.2/bannertool.zip
+          BANNERTOOL_SHA256: e4259c08fe8944ebadd5f4b96f9a8603e5427338074cfc46323fbbc3410d51ed
+        run: |
+          curl -fsSL -o /tmp/bannertool.zip "$BANNERTOOL_URL"
+          echo "$BANNERTOOL_SHA256  /tmp/bannertool.zip" | sha256sum -c -
+          unzip -oj /tmp/bannertool.zip 'linux-x86_64/bannertool' -d /usr/local/bin
+          chmod +x /usr/local/bin/bannertool
+          bannertool --version
       - name: Build CIA, 3DSX, 3DS and ZIP
         run: |
           make clean

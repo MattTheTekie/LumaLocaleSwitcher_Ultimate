@@ -1,0 +1,56 @@
+name: Build 3DS app
+
+on:
+  push:
+    branches:
+      - lumalocaleswicher_rework
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install project libraries
+        run: |
+          dkp-pacman -Sy --noconfirm
+          dkp-pacman -S --noconfirm 3ds-curl 3ds-zlib 3ds-jansson
+
+      - name: Build CIA, 3DSX, 3DS and ZIP
+        run: |
+          make clean
+          make -j$(nproc)
+          test -s output/LumaLocaleSwitcher.zip
+          find output -maxdepth 4 -type f -print
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumaLocaleSwitcher-${{ github.ref_name }}
+          path: |
+            output/LumaLocaleSwitcher.zip
+            output/3ds-arm/LumaLocaleSwitcher.cia
+            output/3ds-arm/3ds/LumaLocaleSwitcher/LumaLocaleSwitcher.3dsx
+            output/3ds-arm/LumaLocaleSwitcher.3ds
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            output/LumaLocaleSwitcher.zip
+            output/3ds-arm/LumaLocaleSwitcher.cia
+            output/3ds-arm/3ds/LumaLocaleSwitcher/LumaLocaleSwitcher.3dsx
+            output/3ds-arm/LumaLocaleSwitcher.3ds

@@ -85,14 +85,12 @@ static void region_update(ui_view* view, void* data, list_item_old** items, u32*
     }
 }
 
-void action_change_region(linked_list* items, list_item* selected) {
-    title_info* info = (title_info*)selected -> data;
-    if (info->mediaType == MEDIATYPE_NAND){
-        error_display(NULL, NULL, "Cannot set region for system titles.");
+static void change_region(list_item* selected) {
+    region_data* data = (region_data*) calloc(1, sizeof(region_data));
+    if(data == NULL) {
+        error_display(NULL, NULL, "Failed to allocate region selection data.");
         return;
     }
-
-    region_data* data = (region_data*) calloc(1, sizeof(region_data));
     for (int i = 0; i < RGN_MAX; i++) {
         list_item_old item;
         strncpy(item.name, region_to_string(i), NAME_MAX);
@@ -104,4 +102,21 @@ void action_change_region(linked_list* items, list_item* selected) {
     data->populated = true;
     data->count = RGN_MAX;
     list_display_old("Select Region", "A: Select, B: Return", data, region_update, region_draw_top);
+}
+
+static void region_system_title_warning(ui_view* view, void* data, u32 response) {
+    if(response == PROMPT_YES) {
+        change_region((list_item*) data);
+    }
+}
+
+void action_change_region(linked_list* items, list_item* selected) {
+    title_info* info = (title_info*) selected->data;
+    if(info->mediaType == MEDIATYPE_NAND) {
+        prompt_display_yes_no("Confirmation",
+            "Modifying system-title locale settings can cause titles or system functions to malfunction.\nProceed only if you have a NAND backup.\n\nProceed?",
+            COLOR_TEXT, selected, NULL, region_system_title_warning);
+    } else {
+        change_region(selected);
+    }
 }

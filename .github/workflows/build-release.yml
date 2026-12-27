@@ -23,7 +23,10 @@ jobs:
       - name: Install project libraries
         run: |
           dkp-pacman -Syu --noconfirm
-          dkp-pacman -S --needed --noconfirm 3ds-dev 3ds-curl 3ds-mbedtls 3ds-zlib 3ds-jansson xxd
+          dkp-pacman -S --needed --noconfirm 3ds-dev 3ds-curl 3ds-mbedtls 3ds-zlib 3ds-jansson
+          apt-get update
+          apt-get install -y --no-install-recommends xxd
+          rm -rf /var/lib/apt/lists/*
 
       - name: Build CIA, 3DSX, 3DS and ZIP
         run: |

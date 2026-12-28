@@ -19,15 +19,26 @@ static Result task_populate_pending_titles_from(populate_pending_titles_data* da
     Result res = 0;
 
     u32 pendingTitleCount = 0;
-    if(R_SUCCEEDED(res = AM_GetPendingTitleCount(&pendingTitleCount, mediaType, AM_STATUS_MASK_INSTALLING | AM_STATUS_MASK_AWAITING_FINALIZATION))) {
+    if(R_SUCCEEDED(res = AM_GetNumPendingTitles(&pendingTitleCount, mediaType))) {
         u64* pendingTitleIds = (u64*) calloc(pendingTitleCount, sizeof(u64));
         if(pendingTitleIds != NULL) {
-            if(R_SUCCEEDED(res = AM_GetPendingTitleList(&pendingTitleCount, pendingTitleCount, mediaType, AM_STATUS_MASK_INSTALLING | AM_STATUS_MASK_AWAITING_FINALIZATION, pendingTitleIds))) {
-                qsort(pendingTitleIds, pendingTitleCount, sizeof(u64), task_populate_pending_titles_compare_ids);
-
+            u32 titlesRead = 0;
+            if(R_SUCCEEDED(res = AM_GetPendingTitleList(&titlesRead, pendingTitleIds, pendingTitleCount, mediaType))) {
+                pendingTitleCount = titlesRead;
+                
                 AM_PendingTitleEntry* pendingTitleInfos = (AM_PendingTitleEntry*) calloc(pendingTitleCount, sizeof(AM_PendingTitleEntry));
                 if(pendingTitleInfos != NULL) {
                     if(R_SUCCEEDED(res = AM_GetPendingTitleInfo(pendingTitleCount, mediaType, pendingTitleIds, pendingTitleInfos))) {
+                        u32 filteredCount = 0;
+                        for(u32 i = 0; i < pendingTitleCount; i++) {
+                            if(pendingTitleInfos[i].status == AM_INSTALL_WAITING_FOR_IMPORT || pendingTitleInfos[i].status == AM_INSTALL_WAITING_FOR_COMMIT) {
+                                pendingTitleIds[filteredCount] = pendingTitleIds[i];
+                                pendingTitleInfos[filteredCount] = pendingTitleInfos[i];
+                                filteredCount++;
+                            }
+                        }
+                        pendingTitleCount = filteredCount;
+                        qsort(pendingTitleIds, pendingTitleCount, sizeof(u64), task_populate_pending_titles_compare_ids);
                         for(u32 i = 0; i < pendingTitleCount && R_SUCCEEDED(res); i++) {
                             svcWaitSynchronization(task_get_pause_event(), U64_MAX);
                             if(task_is_quit_all() || svcWaitSynchronization(data->cancelEvent, 0) == 0) {

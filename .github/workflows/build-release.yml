@@ -48,6 +48,16 @@ jobs:
           unzip -oj /tmp/bannertool.zip 'linux-x86_64/bannertool' -d /usr/local/bin
           chmod +x /usr/local/bin/bannertool
           test -x /usr/local/bin/bannertool
+      - name: Install makerom
+        env:
+          MAKEROM_URL: https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+        run: |
+          curl -fsSL -o /tmp/makerom.zip "$MAKEROM_URL"
+          unzip -oj /tmp/makerom.zip 'makerom' -d /opt/devkitpro/tools/bin
+          chmod +x /opt/devkitpro/tools/bin/makerom
+          test -x /opt/devkitpro/tools/bin/makerom
+          /opt/devkitpro/tools/bin/makerom 2>&1 | head -n 5 || true
+
       - name: Build CIA, 3DSX, 3DS and ZIP
         run: |
           make clean

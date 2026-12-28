@@ -25,7 +25,8 @@ static Result task_populate_pending_titles_from(populate_pending_titles_data* da
             u32 titlesRead = 0;
             if(R_SUCCEEDED(res = AM_GetPendingTitleList(&titlesRead, pendingTitleIds, pendingTitleCount, mediaType))) {
                 pendingTitleCount = titlesRead;
-                
+                qsort(pendingTitleIds, pendingTitleCount, sizeof(u64), task_populate_pending_titles_compare_ids);
+
                 AM_PendingTitleEntry* pendingTitleInfos = (AM_PendingTitleEntry*) calloc(pendingTitleCount, sizeof(AM_PendingTitleEntry));
                 if(pendingTitleInfos != NULL) {
                     if(R_SUCCEEDED(res = AM_GetPendingTitleInfo(pendingTitleCount, mediaType, pendingTitleIds, pendingTitleInfos))) {

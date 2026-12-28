@@ -38,7 +38,6 @@ static Result task_populate_pending_titles_from(populate_pending_titles_data* da
                             }
                         }
                         pendingTitleCount = filteredCount;
-                        qsort(pendingTitleIds, pendingTitleCount, sizeof(u64), task_populate_pending_titles_compare_ids);
                         for(u32 i = 0; i < pendingTitleCount && R_SUCCEEDED(res); i++) {
                             svcWaitSynchronization(task_get_pause_event(), U64_MAX);
                             if(task_is_quit_all() || svcWaitSynchronization(data->cancelEvent, 0) == 0) {

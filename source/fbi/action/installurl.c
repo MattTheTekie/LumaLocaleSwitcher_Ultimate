@@ -138,7 +138,7 @@ static Result action_install_url_open_dst(void* data, u32 index, void* initialRe
             installData->ticketInfo.loaded = true;
 
             AM_DeleteTicket(installData->ticketInfo.titleId);
-            res = AM_InstallTicketBegin(handle);
+            res = AMNET_InstallTicketBegin(handle);
         }
     } else if(*(u32*) initialReadBlock == 0x58534433 /* 3DSX */ || *(u32*) initialReadBlock == 0x48444D53 /* SMDH */) {
         installData->contentType = CONTENT_3DSX_SMDH;

@@ -195,7 +195,7 @@ static Result action_install_url_close_dst(void* data, u32 index, bool succeeded
                 }
             }
         } else if(installData->contentType == CONTENT_TICKET) {
-            res = AM_InstallTicketFinish(handle);
+            res = AMNET_InstallTicketFinish(handle);
         } else if(installData->contentType == CONTENT_3DSX_SMDH) {
             res = FSFILE_Close(handle);
         }
@@ -203,7 +203,7 @@ static Result action_install_url_close_dst(void* data, u32 index, bool succeeded
         if(installData->contentType == CONTENT_CIA) {
             res = AM_CancelCIAInstall(handle);
         } else if(installData->contentType == CONTENT_TICKET) {
-            res = AM_InstallTicketAbort(handle);
+            res = AMNET_InstallTicketAbort(handle);
         } else if(installData->contentType == CONTENT_3DSX_SMDH) {
             res = FSFILE_Close(handle);
 

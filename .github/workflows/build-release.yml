@@ -22,7 +22,17 @@ jobs:
 
       - name: Install project libraries
         run: |
-          dkp-pacman -Syu --noconfirm
+          for attempt in 1 2 3 4 5; do
+            if dkp-pacman -Syu --noconfirm; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "devkitPro package database refresh failed after 5 attempts" >&2
+              exit 1
+            fi
+            echo "Package mirror refresh failed (attempt $attempt); retrying in 15 seconds..."
+            sleep 15
+          done
           dkp-pacman -S --needed --noconfirm 3ds-dev 3ds-curl 3ds-mbedtls 3ds-zlib 3ds-jansson
           apt-get update
           apt-get install -y --no-install-recommends xxd
